@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chhito - Nepali typing test</title>
+<meta name="description" content="Chhito: a minimal Nepali typing speed test for the Nepali Romanized keyboard layout.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E0%A4%9B%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#323437;--main:#e2b714;--sub:#646669;--alt:#2c2e31;--text:#d1d0c5;--err:#ca4754;--errx:#7e2a33;--fx-ink:var(--text);--fx-bg:var(--bg)}
+:root[data-t=nepal]{--bg:#0b1e4a;--main:#ff4566;--sub:#5f73a8;--alt:#0f2759;--text:#f2f4fb;--err:#ff8a8a;--errx:#b0434f}
+:root[data-t=himal]{--bg:#333a45;--main:#f44c7f;--sub:#939eae;--alt:#2e343d;--text:#e9ecf0;--err:#da3333;--errx:#791717}
+:root[data-t=paper]{--bg:#f2f1ec;--main:#0b3a8c;--sub:#a0a3a8;--alt:#e4e3dd;--text:#24272b;--err:#d21034;--errx:#8a1a2a}
+:root[data-t=paper]{color-scheme:light;--fx-stars:0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--sub);font:15px/1.5 "Roboto Mono",ui-monospace,Menlo,monospace;overflow-x:clip;transition:background .2s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:8px;padding:6px 8px;min-height:36px}
+button:hover{color:var(--text)}
+button:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.on{color:var(--main)!important}
+.fx-sky{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:0;transition:opacity .5s}
+body.typing .fx-sky{opacity:.3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fx-sky" id="sky"></div>
+<style>
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 24px;min-height:100%;display:grid;grid-template-rows:auto auto 1fr auto;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:baseline;gap:10px;color:var(--text);font:700 30px/1 Mukta,sans-serif}
+.logo small{font:12px "Roboto Mono",monospace;color:var(--sub)}
+.logo i{color:var(--main);font-style:normal}
+.links{display:flex;gap:16px;font-size:13px}.links a{color:var(--sub);text-decoration:none}.links a:hover{color:var(--text)}
+body.typing .links{opacity:0;pointer-events:none}
+.cfg{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;background:var(--alt);border-radius:10px;padding:4px 10px;justify-self:center;font-size:13px;transition:opacity .2s}
+.cfg .sep{width:3px;height:20px;border-radius:2px;background:var(--bg);margin:0 6px}
+.cfg button{padding:4px 7px}
+body.typing .cfg,body.typing .foot,body.typing .top .logo small{opacity:0;pointer-events:none}
+</style>
+<div class="app">
+<div class="top">
+<div class="logo"><i>छिटो</i><span>chhito</span><small>नेपाली typing test</small></div>
+<nav class="links"><a href="practice.html">अभ्यास · practice</a><a href="keyboard/">keyboard ⬇</a></nav>
+</div>
+<div class="cfg" id="cfg">
+<button data-c="punct">। विराम</button><button data-c="nums">१२३ अंक</button>
+<span class="sep"></span>
+<button data-m="time">समय</button><button data-m="words">शब्द</button><button data-m="quote">वाक्य</button>
+<span class="sep"></span>
+<span id="amounts"></span>
+<span class="sep"></span>
+<button data-s="common">साधारण</button><button data-s="work">कामका</button>
+</div>
+
+<style>
+.test{align-self:center;position:relative}
+.live{display:flex;gap:22px;color:var(--main);font-size:24px;height:36px;align-items:center;opacity:0;transition:opacity .15s}
+body.typing .live{opacity:1}
+.live span:not(:first-child){font-size:16px;opacity:.75}
+.wwrap{position:relative;height:calc(3 * 1.9em);overflow:hidden;font:500 32px/1.9 Mukta,"Kohinoor Devanagari","Noto Sans Devanagari",sans-serif}
+.words{display:flex;flex-wrap:wrap;column-gap:.55em}
+.w{position:relative;color:var(--sub);white-space:nowrap;display:inline-block;transition:color .15s}
+.w .ok{color:var(--text)}
+.w .x{color:var(--err)}
+.w.bad{text-decoration:underline 2px var(--err);text-underline-offset:8px}
+.w.done{color:var(--text)}
+.w.done.bad{color:var(--err)}
+.wbox{position:relative;transition:transform .15s ease-out}
+.cm{display:inline-block;width:0;height:1.15em;vertical-align:-.22em}
+#caret{position:absolute;left:0;top:0;width:3px;height:1.15em;border-radius:2px;background:var(--main);box-shadow:0 0 12px var(--main);transition:transform .09s ease-out;animation:blink 1s infinite}
+body.typing #caret{animation:none}
+.w.pop{animation:pop .28s ease-out}
+.w.shk{animation:shk .28s}
+@keyframes pop{40%{transform:translateY(-6px) scale(1.06);text-shadow:0 0 14px var(--main)}}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.combo{color:var(--text)!important;opacity:1!important;font-weight:700;display:inline-block}
+.combo.bump{animation:bump .3s}
+@keyframes bump{40%{transform:scale(1.45);color:var(--main)}}
+#lv.low{color:var(--err);animation:bump .5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.focus{position:absolute;inset:36px 0 0;display:none;place-items:center;color:var(--text);backdrop-filter:blur(6px);font-size:15px;cursor:pointer}
+body.blur .focus{display:grid}
+body.blur .wwrap{filter:blur(4px)}
+.hint{margin-top:14px;min-height:46px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px}
+.kc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--sub);border-bottom-width:3px;color:var(--text);border-radius:7px;padding:4px 10px;font-weight:700}
+.kc b{font:500 20px/1 Mukta,sans-serif;color:var(--main)}
+.restart{display:flex;justify-content:center;margin-top:6px}
+.restart button{font-size:20px;padding:6px 16px}
+</style>
+<section class="test" id="test">
+<div class="live"><span id="lv">30</span><span id="lwpm"></span><span id="lacc"></span><span id="lcombo" class="combo"></span></div>
+<div class="wwrap" id="wwrap"><div class="wbox" id="wbox"><div class="words" id="words"></div><div id="caret"></div></div></div>
+<div class="focus" id="focus">यहाँ क्लिक गर्नुहोस् वा कुनै key थिच्नुहोस् · click or press any key to focus</div>
+<div class="hint" id="hint"></div>
+<div class="restart"><button id="rbtn" title="Restart (Tab)" aria-label="Restart test">↻</button></div>
+</section>
+
+<style>
+.res{display:none;align-self:center;grid-template-columns:auto minmax(0,1fr);gap:8px 40px}
+body.result .res{display:grid}
+body.result .test{display:none}
+.big b{display:block;font-size:64px;line-height:1;color:var(--main);font-weight:500}
+.big div{margin-bottom:18px}
+.lab{font-size:15px;color:var(--sub)}
+.pb{color:var(--main);font-size:13px}
+.chart{height:200px;width:100%}
+.chart text{fill:var(--sub);font-size:11px;font-family:"Roboto Mono",monospace}
+.more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px 46px}
+.more b{display:block;font-size:26px;color:var(--main);font-weight:500;line-height:1.2}
+.acts{grid-column:1/-1;display:flex;justify-content:center;gap:12px;margin-top:8px}
+.acts button{font-size:14px;padding:8px 14px}
+.missl{grid-column:1/-1;font:18px/1.6 Mukta,sans-serif;color:var(--text)}
+.missl span{color:var(--sub);font:13px "Roboto Mono",monospace;margin-right:8px}
+@media(max-width:700px){.res{grid-template-columns:minmax(0,1fr)}.big{display:flex;gap:40px}.wwrap{font-size:25px}}
+</style>
+<section class="res" id="res">
+<div class="big"><div><span class="lab">wpm</span><b id="rw">0</b><span class="pb" id="rpb"></span></div><div><span class="lab">acc</span><b id="ra">0%</b></div></div>
+<svg class="chart" id="chart" role="img" aria-label="Speed over time"></svg>
+<div class="more">
+<div><span class="lab">test type</span><b id="rt" style="font-size:16px;line-height:1.6"></b></div>
+<div><span class="lab">raw</span><b id="rr"></b></div>
+<div><span class="lab">keys/min</span><b id="rk"></b></div>
+<div><span class="lab">keystrokes</span><b id="rc" title="correct / incorrect"></b></div>
+<div><span class="lab">consistency</span><b id="rcon"></b></div>
+<div><span class="lab">time</span><b id="rtime"></b></div>
+</div>
+<div class="missl" id="missl"></div>
+<div class="acts"><button id="nextb">next test ↹ tab</button><button id="repb">repeat test</button></div>
+</section>
+
+<style>
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12px;align-items:center;transition:opacity .2s}
+.foot kbd{background:var(--sub);color:var(--bg);border-radius:4px;padding:1px 5px;font:inherit}
+.foot .grp{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+</style>
+<footer class="foot">
+<div><kbd>tab</kbd> restart · <kbd>esc</kbd> stop · works with any keyboard selected (MPP Romanized keys)</div>
+<div class="grp"><button id="sndb">sound</button><button id="hintb">key hint</button><span>· theme</span><span id="themes"></span></div>
+</footer>
+</div>
+
+<script src="assets/fx.js"></script>
+<script>
+{
+// ---------- MPP Nepali Romanized layout ----------
+const N={a:['ा','आ'],s:['स','श'],d:['द','ध'],f:['उ','ऊ'],g:['ग','घ'],h:['ह','अ'],j:['ज','झ'],k:['क','ख'],l:['ल','ळ'],';':[';',':'],"'":["'",'"'],q:['ट','ठ'],w:['ौ','औ'],e:['े','ै'],r:['र','ृ'],t:['त','थ'],y:['य','ञ'],u:['ु','ू'],i:['ि','ी'],o:['ो','ओ'],p:['प','फ'],'[':['इ','ई'],']':['ए','ऐ'],'\\':['ॐ','ः'],z:['ष','ऋ'],x:['ड','ढ'],c:['च','छ'],v:['व','ँ'],b:['ब','भ'],n:['न','ण'],m:['म','ं'],',':[',','ङ'],'.':['।','॥'],'/':['्','?'],'`':['ऽ','़'],'-':['-','_'],'1':['१','!'],'2':['२','@'],'3':['३','#'],'4':['४','$'],'5':['५','%'],'6':['६','^'],'7':['७','&'],'8':['८','*'],'9':['९','('],'0':['०',')']};
+const CODE={Backquote:'`',Minus:'-',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/'};
+const SH={"'":'"',';':':','[':'{',']':'}','\\':'|',',':'<','.':'>','/':'?','`':'~','-':'_','1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')'};
+const rev={};for(const[k,[n,s]]of Object.entries(N)){if(!(n in rev))rev[n]=[k,0];if(!(s in rev))rev[s]=[k,1]}
+const capOf=([k,sh])=>sh?(/[a-z]/.test(k)?k.toUpperCase():SH[k]):k;
+
+// ---------- word lists ----------
+const COMMON='र म तिमी हामी उनी यो त्यो के को कसरी किन कहाँ कहिले छ छन् थियो हो होइन भयो गर्नु गर्छ गरे जानु जान्छ आउनु आउँछ खानु पिउनु बस्नु हेर्नु सुन्नु बोल्नु लेख्नु पढ्नु सिक्नु दिनु लिनु राख्नु भन्नु सोध्नु घर गाउँ शहर देश नेपाल काठमाडौं बाटो पानी खाना भात दाल तरकारी चिया दूध आमा बुबा दाजु भाइ दिदी बहिनी साथी मान्छे केटा केटी बच्चा परिवार विद्यालय किताब कलम कापी शिक्षक विद्यार्थी काम कार्यालय पैसा बजार पसल दिन रात बिहान बेलुका आज भोलि हिजो अहिले पछि पहिले समय वर्ष महिना हप्ता घण्टा मिनेट राम्रो नराम्रो ठुलो सानो नयाँ पुरानो धेरै थोरै सबै केही अरू एक दुई तीन चार पाँच माथि तल भित्र बाहिर नजिक टाढा साथ लागि बारेमा तर पनि अनि वा यदि भने नै मात्र फेरि सधैं मन माया खुसी दुःख सपना आकाश हिमाल नदी ताल जङ्गल रुख फूल चरा कुकुर बिरालो गाई हावा घाम जून तारा बादल हिउँ गर्मी जाडो रातो निलो हरियो सेतो कालो पहेंलो'.split(' ');
+const WORK='निर्माण सामग्री सिमेन्ट इँटा बालुवा गिट्टी छड मजदुर ज्याला ठेक्का ठेकेदार भुक्तानी रसिद बिल हिसाब रकम मिति हाजिरी नक्सा कम्पनी कर्मचारी तलब खर्च आम्दानी परियोजना लागत अनुमान साइट भवन पर्खाल छाना ढलान जग इन्जिनियर सुपरभाइजर गाडी ट्रक ढुवानी गोदाम मौज्दात खरिद बिक्री कर भ्याट चेक बैंक खाता नगद अग्रिम बाँकी जम्मा प्रतिशत सम्झौता निवेदन पत्र सूचना बैठक प्रतिवेदन स्वीकृत दर्ता फाइल हस्ताक्षर कार्यालय व्यवस्थापक लेखा कागजात'.split(' ');
+const QUOTES=['आजको काम सकियो।','सामग्रीको बिल पठाउनुहोस्।','भोलि साइटमा सिमेन्ट आउँछ।','मजदुरको ज्याला भुक्तानी भयो।','यो महिनाको हिसाब तयार छ।','कृपया रसिद संलग्न गर्नुहोस्।','ठेक्का सम्झौतामा हस्ताक्षर भयो।','बालुवा र गिट्टी पुगेन, फेरि मगाउनुपर्छ।','धन्यवाद, फेरि भेटौँला।','कार्यालय बिहान दस बजे खुल्छ।','म हरेक दिन बिहान चिया खान्छु।','हिमालको काखमा सानो गाउँ छ।','पानी पर्दा बाटो हिलो हुन्छ, बिस्तारै हिँड्नुहोस्।','सबै कर्मचारीलाई भोलिको बैठकको सूचना दिनुहोस्।','नयाँ भवनको जग खन्ने काम सुरु भयो।','अभ्यासले मानिसलाई सिपालु बनाउँछ।','पढ्ने बानीले ज्ञान बढाउँछ।','समयमा काम सक्नु राम्रो बानी हो।'];
+const DIG='०१२३४५६७८९';
+const SETS={common:COMMON,work:WORK};
+
+// ---------- state ----------
+const $=id=>document.getElementById(id);
+const S={get(k,d){try{const v=localStorage.getItem('chh-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('chh-'+k,JSON.stringify(v))}catch(e){}}};
+const C=Object.assign({mode:'time',time:30,words:25,set:'common',punct:false,nums:false,hint:true,theme:'serika'},S.get('cfg',{}));
+const AMT={time:[15,30,60,120],words:[10,25,50,100]};
+let combo=0,W=[],wi=0,inp='',started=0,ended=false,timer=null,keys=0,good=0,bad=0,secs=[],secKeys=0,secErr=0,lastSec=0,results=[],lineShift=0,lastWords=null;
+
+// ---------- config UI ----------
+function cfgUI(){
+  document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===C.mode));
+  document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===C.set);b.style.display=C.mode==='quote'?'none':''});
+  document.querySelectorAll('[data-c]').forEach(b=>{b.classList.toggle('on',C[b.dataset.c]);b.style.display=C.mode==='quote'?'none':''});
+  $('amounts').innerHTML=C.mode==='quote'?'<button class="on">छोटो/लामो</button>':AMT[C.mode].map(a=>`<button data-a="${a}" class="${C[C.mode]==a?'on':''}">${a}</button>`).join('');
+  $('hintb').classList.toggle('on',C.hint);
+  document.documentElement.dataset.t=C.theme;
+  $('themes').innerHTML=['serika','nepal','himal','paper'].map(t=>`<button data-t="${t}" class="${C.theme===t?'on':''}">${t}</button>`).join('');
+  S.set('cfg',C);
+}
+$('cfg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();
+  if(b.dataset.m)C.mode=b.dataset.m;else if(b.dataset.a)C[C.mode]=+b.dataset.a;else if(b.dataset.s)C.set=b.dataset.s;else if(b.dataset.c)C[b.dataset.c]=!C[b.dataset.c];else return;
+  cfgUI();reset()});
+$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){C.theme=b.dataset.t;b.blur();cfgUI()}});
+$('hintb').addEventListener('click',e=>{C.hint=!C.hint;e.currentTarget.blur();cfgUI();hint()});
+
+// ---------- word generation ----------
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function gen(n){
+  const out=[];let prev='';
+  for(let i=0;i<n;i++){
+    let w;
+    if(C.nums&&Math.random()<.12){const len=1+Math.floor(Math.random()*4);w=Array.from({length:len},()=>pick(DIG)).join('')}
+    else{do{w=pick(SETS[C.set])}while(w===prev);}
+    prev=w;
+    if(C.punct){const r=Math.random();if(r<.12)w+='।';else if(r<.2)w+=',';else if(r<.23)w+='?'}
+    out.push(w);
+  }
+  return out;
+}
+function makeWords(){
+  if(C.mode==='quote'){const q=pick(QUOTES);return q.split(' ')}
+  if(C.mode==='words')return gen(C.words);
+  return gen(120);
+}
+
+// ---------- render ----------
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function wordHTML(i){
+  const t=[...W[i]];
+  if(i<wi){const r=results[i];return esc(W[i])}
+  if(i>wi)return esc(W[i]);
+  const ty=[...inp];let cp=0;while(cp<ty.length&&cp<t.length&&ty[cp]===t[cp])cp++;
+  return `<span class="ok">${esc(t.slice(0,cp).join(''))}</span><span class="x">${esc(ty.slice(cp).join(''))}</span><span class="cm"></span>${esc(t.slice(Math.max(ty.length,cp)).join(''))}`;
+}
+function renderAll(){
+  $('words').innerHTML=W.map((w,i)=>`<span class="w" id="w${i}">${wordHTML(i)}</span>`).join('');
+  lineShift=0;$('wbox').style.transform='';scroll();placeCaret();
+}
+function placeCaret(){
+  const m=document.querySelector('#w'+wi+' .cm'),c=$('caret');
+  if(!m||ended){c.style.opacity=0;return}
+  const r=m.getBoundingClientRect(),b=$('wbox').getBoundingClientRect();
+  c.style.opacity=1;c.style.height=r.height+'px';c.style.transform=`translate(${r.left-b.left-1}px,${r.top-b.top}px)`;
+}
+function renderCur(){const el=$('w'+wi);if(el){el.innerHTML=wordHTML(wi);el.classList.toggle('bad',![...W[wi]].slice(0,[...inp].length).every((c,j)=>c===[...inp][j])||[...inp].length>[...W[wi]].length)}hint();placeCaret()}
+function scroll(){
+  const el=$('w'+wi);if(!el)return;
+  const lh=el.offsetHeight||60;const line=Math.round(el.offsetTop/lh);
+  const target=Math.max(0,line-1)*lh;
+  if(target!==lineShift){lineShift=target;$('wbox').style.transform=`translateY(${-target}px)`}
+}
+function hint(){
+  if(!C.hint||ended||!W.length){$('hint').innerHTML='';return}
+  const t=[...W[wi]],ty=[...inp];
+  let html;
+  const ok=ty.every((c,j)=>c===t[j]);
+  if(!ok)html='<span class="kc">⌫ backspace</span>';
+  else if(ty.length>=t.length)html='<span class="kc">space</span>';
+  else{const ch=t[ty.length],r=rev[ch];html=r?`<span class="kc"><b>${esc(ch)}</b>${esc(r[1]?'shift + '+capOf(r):capOf(r))}</span>`:''}
+  $('hint').innerHTML=html;
+}
+
+// ---------- test flow ----------
+function reset(repeat){
+  clearInterval(timer);timer=null;
+  W=repeat&&lastWords?lastWords.slice():makeWords();lastWords=W.slice();
+  combo=0;$('lcombo').textContent='';$('lv').classList.remove('low');
+  wi=0;inp='';started=0;ended=false;keys=0;good=0;bad=0;secs=[];secKeys=0;secErr=0;lastSec=0;results=[];
+  document.body.classList.remove('typing','result');
+  $('lv').textContent=C.mode==='time'?C.time:C.mode==='words'?`0/${W.length}`:`0/${W.length}`;
+  $('lwpm').textContent='';$('lacc').textContent='';
+  renderAll();hint();
+}
+function begin(){
+  started=performance.now();document.body.classList.add('typing');
+  timer=setInterval(tick,100);
+}
+function tick(){
+  const el=(performance.now()-started)/1000;
+  while(el>=lastSec+1){lastSec++;secs.push({k:secKeys,e:secErr,w:wpmNow(lastSec)});secKeys=0;secErr=0}
+  if(C.mode==='time'){const left=Math.max(0,Math.ceil(C.time-el));$('lv').textContent=left;$('lv').classList.toggle('low',left<=5&&left>0);if(el>=C.time)finish()}
+  if(el>1){$('lwpm').textContent=Math.round(wpmNow(el))+' wpm';$('lacc').textContent=acc()+'%'}
+}
+const correctWords=()=>results.filter(r=>r.ok).length;
+const wpmNow=s=>s>0?correctWords()/(s/60):0;
+const acc=()=>keys?Math.round(100*good/keys):100;
+function submitWord(){
+  const ok=inp===W[wi];
+  results[wi]={ok,typed:inp};
+  const el=$('w'+wi);el.innerHTML=esc(W[wi]);el.classList.add('done');el.classList.toggle('bad',!ok);
+  el.classList.remove('pop','shk');void el.offsetWidth;el.classList.add(ok?'pop':'shk');
+  if(ok){combo++;if(combo%10===0){FX.combo();FX.confetti({el,count:45,power:9,spread:1.6})}else FX.word(combo%8)}else{combo=0;FX.error()}
+  const lc=$('lcombo');lc.textContent=combo>=3?'×'+combo:'';lc.classList.remove('bump');void lc.offsetWidth;if(combo>=3)lc.classList.add('bump');
+  wi++;inp='';
+  if(C.mode==='time'&&wi>W.length-40){const more=gen(60);const start=W.length;W.push(...more);$('words').insertAdjacentHTML('beforeend',more.map((w,j)=>`<span class="w" id="w${start+j}">${esc(w)}</span>`).join(''))}
+  if(C.mode!=='time')$('lv').textContent=`${wi}/${W.length}`;
+  if(wi>=W.length){finish();return}
+  renderCur();scroll();
+}
+function type(ch){
+  if(ended)return;
+  if(!started)begin();
+  const t=[...W[wi]],ty=[...inp];
+  const prefixOk=ty.every((c,j)=>c===t[j]);
+  keys++;secKeys++;
+  if(prefixOk&&t[ty.length]===ch){good++;FX.click()}else{bad++;secErr++;FX.error();const we=$('w'+wi);we.classList.remove('shk');void we.offsetWidth;we.classList.add('shk')}
+  if(ty.length<t.length+8)inp+=ch;
+  renderCur();
+  // last word in words/quote mode finishes as soon as it is right
+  if(C.mode!=='time'&&wi===W.length-1&&inp===W[wi])submitWord();
+}
+function space(){
+  if(ended||!started&&!inp)return;
+  if(!inp)return;
+  const t=[...W[wi]];
+  keys++;secKeys++;
+  if(inp===W[wi])good++;else{bad++;secErr++}
+  submitWord();
+}
+function back(all){
+  if(ended||!inp)return;
+  inp=all?'':[...inp].slice(0,-1).join('');renderCur();
+}
+function finish(){
+  if(ended)return;ended=true;clearInterval(timer);
+  const el=Math.min((performance.now()-started)/1000,C.mode==='time'?C.time:1e9);
+  if(inp&&C.mode==='time'){results[wi]={ok:inp===W[wi],typed:inp}}
+  if(el-lastSec>.3)secs.push({k:secKeys,e:secErr,w:wpmNow(el)});
+  const cw=correctWords(),typedWords=results.filter(Boolean).length;
+  const wpm=el>0?cw/(el/60):0,raw=el>0?typedWords/(el/60):0,kpm=el>0?keys/(el/60):0;
+  const ks=secs.map(s=>s.k),mean=ks.reduce((a,b)=>a+b,0)/(ks.length||1),sd=Math.sqrt(ks.reduce((a,b)=>a+(b-mean)**2,0)/(ks.length||1));
+  const cons=mean?Math.max(0,Math.round(100*(1-sd/mean))):0;
+  const type=C.mode==='time'?`समय ${C.time}`:C.mode==='words'?`शब्द ${C.words}`:'वाक्य';
+  const typeFull=type+(C.mode==='quote'?'':' · '+(C.set==='work'?'कामका':'साधारण')+(C.punct?' · विराम':'')+(C.nums?' · अंक':''));
+  FX.countUp($('rw'),Math.round(wpm));FX.countUp($('ra'),acc(),'%');$('rr').textContent=Math.round(raw);$('rk').textContent=Math.round(kpm);
+  $('rc').textContent=`${good}/${bad}`;$('rcon').textContent=cons+'%';$('rtime').textContent=Math.round(el)+'s';$('rt').textContent=typeFull;
+  const pbKey='pb-'+typeFull,pb=S.get(pbKey,0);
+  if(acc()>=75&&wpm>pb&&cw>0){S.set(pbKey,wpm);$('rpb').textContent=pb?`नयाँ रेकर्ड! (पहिले ${Math.round(pb)})`:'पहिलो रेकर्ड';FX.fanfare();setTimeout(()=>{FX.confetti({count:200});setTimeout(()=>FX.confetti({count:120,el:$('rw')}),450)},150)}else{$('rpb').textContent=pb?`रेकर्ड ${Math.round(pb)}`:'';FX.soft()}
+  const wrong=[...new Set(results.map((r,i)=>r&&!r.ok?W[i]:null).filter(Boolean))];
+  $('missl').innerHTML=wrong.length?`<span>फेरि अभ्यास गर्नुहोस् · words to practise</span>${wrong.map(esc).join('&nbsp;&nbsp; ')}`:'';
+  document.body.classList.remove('typing');document.body.classList.add('result');
+  drawChart();$('hint').innerHTML='';
+}
+
+// ---------- chart ----------
+const chartObs=new ResizeObserver(()=>{if(document.body.classList.contains('result'))drawChart()});chartObs.observe($('chart'));
+function drawChart(){
+  const svg=$('chart'),w=svg.clientWidth||600,h=svg.clientHeight||200,p={l:34,r:10,t:10,b:22};
+  if(!secs.length){svg.innerHTML='';return}
+  const raw=secs.map(s=>s.k*60/ Math.max(1,1)),wp=secs.map(s=>s.w);
+  // raw words per minute per second ≈ keys per second * 60 / avg keys per word
+  const avgK=Math.max(1,keys/Math.max(1,results.filter(Boolean).length));
+  const rawW=secs.map(s=>s.k*60/avgK);
+  const max=Math.max(10,...wp,...rawW)*1.1,n=secs.length;
+  const X=i=>p.l+(n<2?0:i*(w-p.l-p.r)/(n-1)),Y=v=>h-p.b-v*(h-p.t-p.b)/max;
+  const line=a=>a.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  const ticks=[0,max/2,max].map(v=>`<text x="${p.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text><line x1="${p.l}" x2="${w-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--alt)"/>`).join('');
+  const xt=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${h-4}" text-anchor="middle">${i+1}</text>`).join('');
+  const errs=secs.map((s,i)=>s.e?`<text x="${X(i)}" y="${Y(rawW[i])-6}" text-anchor="middle" style="fill:var(--err);font-size:12px">×</text>`:'').join('');
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.innerHTML=`${ticks}${xt}<path d="${line(rawW)}" fill="none" stroke="var(--sub)" stroke-width="2"/><path d="${line(wp)}" fill="none" stroke="var(--main)" stroke-width="3"/>${errs}<text x="${w-p.r}" y="${p.t+8}" text-anchor="end">— wpm  <tspan style="fill:var(--sub)">— raw</tspan></text>`;
+}
+
+// ---------- input ----------
+function keyFromCode(e){
+  if(/^Key[A-Z]$/.test(e.code))return e.code.slice(3).toLowerCase();
+  if(/^Digit\d$/.test(e.code))return e.code.slice(5);
+  if(e.code in CODE)return CODE[e.code];
+  return null;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();reset();return}
+  if(e.metaKey||e.ctrlKey)return;
+  document.body.classList.remove('blur');
+  if(document.body.classList.contains('result')){if(e.key==='Enter'){e.preventDefault();reset()}return}
+  if(e.key==='Escape'){if(started&&!ended)finish();return}
+  if(e.code==='Space'){e.preventDefault();space();return}
+  if(e.code==='Backspace'){e.preventDefault();back(e.altKey);return}
+  if(e.altKey)return;
+  const k=keyFromCode(e);if(k===null)return;
+  e.preventDefault();
+  const ch=N[k][e.shiftKey?1:0];if(ch)type(ch);
+});
+window.addEventListener('blur',()=>{if(!document.body.classList.contains('result'))document.body.classList.add('blur')});
+$('focus').addEventListener('click',()=>document.body.classList.remove('blur'));
+$('rbtn').addEventListener('click',e=>{e.currentTarget.blur();reset()});
+$('nextb').addEventListener('click',e=>{e.currentTarget.blur();reset()});
+$('repb').addEventListener('click',e=>{e.currentTarget.blur();reset(true)});
+window.addEventListener('resize',()=>{if(!ended){scroll();placeCaret()}});
+const sndUI=()=>{$('sndb').textContent='sound '+(FX.soundOn?'on':'off');$('sndb').classList.toggle('on',FX.soundOn)};
+$('sndb').addEventListener('click',e=>{FX.setSound(!FX.soundOn);e.currentTarget.blur();sndUI()});sndUI();
+FX.mountains($('sky'),{flags:true});
+
+cfgUI();reset();
+if(document.fonts)document.fonts.ready.then(()=>{if(!started)renderAll()});
+const untypeable=[...COMMON,...WORK,...QUOTES].join('').split('').filter(c=>c!==' '&&!rev[c]);
+if(untypeable.length)console.error('Untypeable:',untypeable);
+}
+</script>
+</body>
+</html>

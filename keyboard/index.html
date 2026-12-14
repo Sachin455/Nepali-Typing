@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nepali Romanized keyboard for Mac</title>
+<meta name="description" content="Free Nepali Romanized (MPP) keyboard layout for macOS, with install steps and key chart.">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#323437;--main:#e2b714;--sub:#8a8c8f;--alt:#2c2e31;--text:#d1d0c5;--fx-ink:var(--text);--fx-bg:var(--bg)}
+.fx-sky{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:0}
+.w{position:relative;z-index:1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Mukta,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:28px 20px 48px}
+a{color:var(--main)}
+nav{display:flex;gap:18px;font:13px "Roboto Mono",monospace;margin-bottom:28px}
+nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--text)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px}
+h1 i{color:var(--main);font-style:normal}
+h2{font-size:22px;margin:34px 0 10px}
+.dl{display:inline-block;background:var(--main);color:#222;font-weight:800;text-decoration:none;border-radius:10px;padding:12px 20px;margin:14px 0}
+ol li{margin-bottom:6px}
+code,kbd{font:14px "Roboto Mono",monospace;background:var(--alt);border-radius:5px;padding:2px 6px}
+table{border-collapse:collapse;width:100%;font-size:17px}
+td,th{border-bottom:1px solid var(--alt);padding:7px 8px;text-align:left}
+th{color:var(--sub);font:500 13px "Roboto Mono",monospace}
+td:first-child{font-family:"Roboto Mono",monospace;color:var(--main)}
+.scroll{overflow-x:auto}
+p.s{color:var(--sub);font-size:14px}
+</style>
+</head>
+<body><div class="fx-sky" id="sky"></div><div class="w">
+<nav><a href="../">छिटो speed test</a><a href="../practice.html">अभ्यास · practice</a></nav>
+<h1>Nepali Romanized keyboard <i>for Mac</i></h1>
+<p>A free macOS keyboard layout using the standard MPP Nepali Romanized key map. Each key types one Devanagari letter, so what you press is exactly what you get. Hold <kbd>Option</kbd> to type plain English; <kbd>Cmd</kbd> shortcuts work as usual.</p>
+<a class="dl" href="Nepali%20Romanized.keylayout" download>Download Nepali Romanized.keylayout</a>
+<h2>Install</h2>
+<ol>
+<li>In Finder press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> and go to <code>~/Library/Keyboard Layouts/</code></li>
+<li>Copy <code>Nepali Romanized.keylayout</code> into that folder.</li>
+<li>Log out and log back in.</li>
+<li>System Settings → Keyboard → Text Input → Edit → <b>+</b>, then add <b>Nepali Romanized</b> (often listed under “Others”).</li>
+<li>Switch keyboards with <kbd>Ctrl</kbd>+<kbd>Space</kbd> or the 🌐 key.</li>
+</ol>
+<h2>Key chart</h2>
+<div class="scroll"><table>
+<tr><th>Keys</th><th>Normal</th><th>Shift</th></tr>
+<tr><td>k g c j</td><td>क ग च ज</td><td>ख घ छ झ</td></tr>
+<tr><td>q x n</td><td>ट ड न</td><td>ठ ढ ण</td></tr>
+<tr><td>t d p b</td><td>त द प ब</td><td>थ ध फ भ</td></tr>
+<tr><td>m y r l v s h</td><td>म य र ल व स ह</td><td>ं ञ ृ ळ ँ श अ</td></tr>
+<tr><td>z</td><td>ष</td><td>ऋ</td></tr>
+<tr><td>a i u e o w</td><td>ा ि ु े ो ौ</td><td>आ ी ू ै ओ औ</td></tr>
+<tr><td>f [ ]</td><td>उ इ ए</td><td>ऊ ई ऐ</td></tr>
+<tr><td>/</td><td>् (joins letters)</td><td>?</td></tr>
+<tr><td>.</td><td>।</td><td>॥</td></tr>
+<tr><td>\</td><td>ॐ</td><td>ः</td></tr>
+<tr><td>1–0</td><td>१–०</td><td>! @ # $ …</td></tr>
+<tr><td>Option + [ ] -</td><td>“ ‘ –</td><td>” ’ —</td></tr>
+</table></div>
+<h2>Examples</h2>
+<p>नमस्ते → <code>n m s / t e</code> · धन्यवाद → <code>D n / y v a d</code> · निर्माण → <code>n i r / m a N</code></p>
+<p class="s">Rules: don't type the short “a” (it's built into every letter); vowel signs go after the letter, even ि; use <code>/</code> to join two letters.</p>
+</div>
+<script src="../assets/fx.js"></script>
+<script>FX.mountains(document.getElementById("sky"),{flags:true})</script>
+</body>
+</html>

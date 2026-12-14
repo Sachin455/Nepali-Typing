@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nepali typing practice</title>
+<meta name="description" content="Nepali typing practice game for the Nepali Romanized keyboard layout, from letters to work sentences.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#111827,#eef2ff);--mute:light-dark(#5b6472,#9aa6bf);--blue:#0b3a8c;--red:#d21034;--panel:light-dark(#eef2fb,#131d33);--line:light-dark(#d5dcec,#26324d);--ok:light-dark(#0f7a3d,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(#0a2f75,var(--blue));color:#fff;padding:18px 16px 84px;position:relative;overflow:hidden;--fx-ink:#ffffff;--fx-bg:#0b3a8c;--fx-stars:0;--fx-flag-op:.95}
+header .fx-sky{position:absolute;left:0;right:0;bottom:0;height:120px}
+header .wrap{position:relative;z-index:1}
+.wrap{max-width:1000px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:800}
+h1 span{color:#ffd0d8;font-weight:600;font-size:.6em;margin-left:8px}
+.stats{display:flex;gap:16px;flex-wrap:wrap}
+.hlink{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.stat b{display:block;font-size:22px;line-height:1}
+.stat b.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.35);color:#ffd84d}}
+.stat small{opacity:.8;font-size:13px}
+nav{background:var(--red)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
+nav button{flex:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;background:transparent;color:#fff;font-weight:600}
+nav button[aria-pressed=true]{background:#fff;color:var(--red)}
+</style>
+<header><div class="fx-sky" id="sky"></div><div class="wrap">
+<h1>नेपाली टाइपिङ खेल<span>Romanized layout</span></h1>
+<a class="hlink" href="index.html">छिटो speed test →</a>
+<div class="stats">
+<div class="stat"><b id="sScore">0</b><small>अंक · score</small></div>
+<div class="stat"><b id="sStreak">0</b><small>लगातार · streak</small></div>
+<div class="stat"><b id="sAcc">100%</b><small>शुद्धता · accuracy</small></div>
+<div class="stat"><b id="sWpm">0</b><small>शब्द/मिनेट</small></div>
+</div></div></header>
+<nav><div class="wrap" id="levels"></div></nav>
+
+<style>
+main{padding:20px 16px 8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;position:relative}
+.prog{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.target{font-size:clamp(40px,9vw,76px);font-weight:800;line-height:1.25;margin:10px 0 2px;letter-spacing:.01em;word-break:keep-all}
+.target.small{font-size:clamp(28px,5.5vw,46px)}
+.target .done{color:var(--ok)}
+.target .cur{text-decoration:underline 4px var(--red);text-underline-offset:10px}
+.target .todo{opacity:.45}
+.target.enter{animation:enter .3s ease-out}
+.target.win{animation:win .45s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes win{35%{transform:scale(1.08);text-shadow:0 0 24px color-mix(in srgb,var(--ok) 60%,transparent)}}
+.flash{display:none}
+.float{position:absolute;left:50%;top:14%;white-space:nowrap;font-weight:800;font-size:26px;color:var(--ok);pointer-events:none;opacity:0}
+.float.go{animation:float .8s ease-out}
+@keyframes float{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+.cmeter{display:flex;align-items:center;gap:10px;max-width:420px;margin:12px auto 0;font-size:14px;color:var(--mute)}
+.cmeter div{flex:1;height:10px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.cmeter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--red));transition:width .25s}
+.cmeter b{color:var(--red);min-width:5.5em;text-align:end}
+.mean{color:var(--mute);font-size:15px;min-height:22px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px;min-height:38px}
+.cap{font:600 15px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:3px;background:var(--bg);border-radius:7px;padding:8px 9px;min-width:34px}
+.cap.past{opacity:.35}.cap.now{border-color:var(--red);color:var(--red)}
+.cap.sp{font-family:inherit}
+.stage.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.flash{position:absolute;inset:auto 0 10px;font-weight:800;color:var(--ok);font-size:20px;opacity:0;transition:opacity .2s}
+.flash.on{opacity:1}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.tip{font-size:14px;color:var(--mute);text-align:center;margin:10px 0 0}
+</style>
+<main><div class="wrap">
+<section class="stage" id="stage" aria-live="polite">
+<div class="prog"><span id="pLabel"></span><span id="pCount"></span></div>
+<div class="target" id="target"></div>
+<div class="mean" id="mean"></div>
+<div class="keys" id="keys"></div>
+<div class="flash" id="flash">ठिक छ! ✓</div>
+<div class="float" id="float"></div>
+<div class="cmeter" aria-label="Combo"><span>कम्बो</span><div><i id="cbar"></i></div><b id="clabel"></b></div>
+</section>
+<div class="row">
+<button class="btn" id="hintBtn" aria-pressed="true">Key hints: on</button>
+<button class="btn" id="sndBtn">Sound: on</button>
+<button class="btn" id="skipBtn">Skip word</button>
+<button class="btn" id="restartBtn">Restart level</button>
+</div>
+<p class="tip">Type on your keyboard. It works with any layout selected, because the game reads which key you press. Shown keys use lowercase = normal, capital = Shift.</p>
+</div></main>
+
+<style>
+.kb{max-width:1000px;margin:10px auto 0;padding:0 16px 24px}
+.kr{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
+.k{flex:1 1 0;max-width:66px;height:58px;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;background:var(--panel);color:var(--ink);position:relative;padding:0;display:grid;place-items:center}
+.k .n{font-size:22px;font-weight:600;line-height:1}
+.k .s{position:absolute;top:3px;right:5px;font-size:12px;color:var(--mute)}
+.k .l{position:absolute;bottom:2px;left:5px;font:11px ui-monospace,Menlo,monospace;color:var(--mute)}
+.k.wide{max-width:110px;flex-grow:1.6;font-size:14px;font-weight:600}
+.k.space{max-width:420px;flex-grow:6}
+.k{transition:transform .08s,border-bottom-width .08s,background .15s}
+.k.hi{background:var(--red);border-color:var(--red);color:#fff;animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 30%,transparent)}}
+.k.hi .s,.k.hi .l{color:#ffd0d8}
+.k.on{outline:3px solid var(--blue);transform:translateY(2px);border-bottom-width:1px}
+.k.bad{background:#7a1020;color:#fff}
+@media(max-width:600px){.k{height:46px}.k .n{font-size:17px}.k .s,.k .l{font-size:10px}.kr{gap:3px}}
+</style>
+<section class="kb" id="kb" aria-label="On-screen Nepali keyboard"></section>
+
+<style>
+dialog{border:0;border-radius:18px;padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006;text-align:center}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 6px;font-size:32px;line-height:1.1}
+dialog[open]{animation:dlg .35s ease-out}
+@keyframes dlg{from{opacity:0;transform:translateY(20px) scale(.95)}}
+.stars{display:flex;justify-content:center;gap:10px;margin:4px 0 8px}
+.stars svg{width:52px;height:52px;fill:var(--line);transform:scale(.6);opacity:.5;transition:transform .3s cubic-bezier(.3,1.8,.5,1),opacity .3s,fill .3s}
+.stars svg.lit{fill:#f2b705;transform:scale(1);opacity:1}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.res div{background:var(--panel);border-radius:10px;padding:10px 4px}
+.res b{display:block;font-size:26px;line-height:1.1}
+.res small{color:var(--mute);font-size:13px}
+.miss{font-size:15px;color:var(--mute);margin:0 0 10px}
+</style>
+<dialog id="dlg">
+<div class="stars" id="dStars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.6 7.1.8-5.3 4.9 1.5 7.1L12 17.8 5.6 21.4l1.5-7.1L1.8 9.4l7.1-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.6 7.1.8-5.3 4.9 1.5 7.1L12 17.8 5.6 21.4l1.5-7.1L1.8 9.4l7.1-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.6 7.1.8-5.3 4.9 1.5 7.1L12 17.8 5.6 21.4l1.5-7.1L1.8 9.4l7.1-.8z"/></svg></div>
+<h2 id="dTitle">स्याबास!</h2>
+<div id="dSub" class="miss"></div>
+<div class="res"><div><b id="dAcc"></b><small>accuracy</small></div><div><b id="dWpm"></b><small>words/min</small></div><div><b id="dBest"></b><small>best accuracy</small></div></div>
+<p class="miss" id="dMiss"></p>
+<div class="row"><button class="btn" id="againBtn">Play again</button><button class="btn pri" id="nextBtn">Next level →</button></div>
+</dialog>
+
+<script src="assets/fx.js"></script>
+<script>
+{
+// MPP Nepali Romanized layout (same as the .keylayout file)
+const N={a:['ा','आ'],s:['स','श'],d:['द','ध'],f:['उ','ऊ'],g:['ग','घ'],h:['ह','अ'],j:['ज','झ'],k:['क','ख'],l:['ल','ळ'],';':[';',':'],"'":["'",'"'],q:['ट','ठ'],w:['ौ','औ'],e:['े','ै'],r:['र','ृ'],t:['त','थ'],y:['य','ञ'],u:['ु','ू'],i:['ि','ी'],o:['ो','ओ'],p:['प','फ'],'[':['इ','ई'],']':['ए','ऐ'],'\\':['ॐ','ः'],z:['ष','ऋ'],x:['ड','ढ'],c:['च','छ'],v:['व','ँ'],b:['ब','भ'],n:['न','ण'],m:['म','ं'],',':[',','ङ'],'.':['।','॥'],'/':['्','?'],'`':['ऽ','़'],'-':['-','_'],'=':['',''],'1':['१','!'],'2':['२','@'],'3':['३','#'],'4':['४','$'],'5':['५','%'],'6':['६','^'],'7':['७','&'],'8':['८','*'],'9':['९','('],'0':['०',')']};
+const CODE={Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/'};
+const SH={"'":'"',';':':','[':'{',']':'}','\\':'|',',':'<','.':'>','/':'?','`':'~','-':'_','=':'+','1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')'};
+const rev={};
+for(const [k,[n,s]] of Object.entries(N)){if(n&&!(n in rev))rev[n]={k,sh:false};if(s&&!(s in rev))rev[s]={k,sh:true}}
+rev[' ']={k:' ',sh:false};
+const label=r=>r.k===' '?'space':r.sh?(/[a-z]/.test(r.k)?r.k.toUpperCase():SH[r.k]):r.k;
+
+const L=[
+{id:'akshar',name:'१ अक्षर',en:'Letters',items:'क ख ग घ च छ ज झ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह अ आ इ ई उ ऊ ए ऐ ओ औ'.split(' ').map(w=>[w,''])},
+{id:'saral',name:'२ सरल शब्द',en:'Simple words',items:[['घर','house'],['कमल','lotus'],['जल','water'],['फल','fruit'],['बस','bus'],['सडक','road'],['नगर','city'],['समय','time'],['कलम','pen'],['धन','wealth'],['काम','work'],['नाम','name'],['दाम','price'],['आज','today'],['भात','rice'],['हजार','thousand']]},
+{id:'matra',name:'३ मात्रा',en:'Vowel signs',items:[['पानी','water'],['खाना','food'],['किताब','book'],['मेरो','my'],['तिमी','you'],['हामी','we'],['दिन','day'],['घडी','clock'],['आमा','mother'],['बुबा','father'],['कुरा','talk'],['ठुलो','big'],['सानो','small'],['नेपाली','Nepali'],['भोलि','tomorrow'],['बिहान','morning'],['बेलुका','evening'],['सधैं','always'],['कौसी','rooftop']]},
+{id:'jod',name:'४ जोडिएका अक्षर',en:'Joined letters',items:[['नमस्ते','hello'],['धन्यवाद','thank you'],['कृपया','please'],['पत्र','letter'],['विद्यालय','school'],['अस्पताल','hospital'],['पुस्तक','book'],['प्रश्न','question'],['उत्तर','answer'],['क्षेत्र','area'],['ज्ञान','knowledge'],['श्रम','labour'],['स्थान','place'],['सम्पर्क','contact'],['कार्यालय','office'],['प्रमाण','proof']]},
+{id:'kaam',name:'५ कामका शब्द',en:'Work words',items:[['निर्माण','construction'],['सामग्री','materials'],['सिमेन्ट','cement'],['इँटा','brick'],['बालुवा','sand'],['गिट्टी','gravel'],['छड','rebar'],['मजदुर','labourer'],['ज्याला','wage'],['ठेक्का','contract'],['ठेकेदार','contractor'],['भुक्तानी','payment'],['रसिद','receipt'],['बिल','bill'],['हिसाब','accounts'],['रकम','amount'],['मिति','date'],['हाजिरी','attendance'],['नक्सा','map / drawing'],['कम्पनी','company'],['कर्मचारी','staff'],['तलब','salary'],['खर्च','expense'],['आम्दानी','income'],['परियोजना','project'],['लागत','cost'],['अनुमान','estimate']]},
+{id:'vakya',name:'६ वाक्य',en:'Sentences',items:[['आजको काम सकियो।','Today\u2019s work is done.'],['सामग्रीको बिल पठाउनुहोस्।','Please send the materials bill.'],['भोलि साइटमा सिमेन्ट आउँछ।','Cement arrives at the site tomorrow.'],['मजदुरको ज्याला भुक्तानी भयो।','Workers\u2019 wages have been paid.'],['यो महिनाको हिसाब तयार छ।','This month\u2019s accounts are ready.'],['कृपया रसिद संलग्न गर्नुहोस्।','Please attach the receipt.'],['ठेक्का सम्झौतामा हस्ताक्षर भयो।','The contract was signed.'],['बालुवा र गिट्टी पुगेन।','Sand and gravel ran short.'],['धन्यवाद, फेरि भेटौँला।','Thank you, see you again.'],['कार्यालय बिहान दस बजे खुल्छ।','The office opens at ten.']]}
+];
+const ROUND=10;
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lv=store.get('ntg-level',0), hints=store.get('ntg-hints',true);
+let queue=[],qi=0,word='',chars=[],pos=0,wrongHere=0;
+let score=0,streak=0,hits=0,miss=0,startT=0,doneWords=0,missed={},shiftOn=false;
+
+$('levels').innerHTML=L.map((l,i)=>`<button data-i="${i}" aria-pressed="false" title="${l.en}">${l.name}</button>`).join('');
+
+// on-screen keyboard
+const ROWS=[['`','1','2','3','4','5','6','7','8','9','0','-','='],['q','w','e','r','t','y','u','i','o','p','[',']','\\'],['a','s','d','f','g','h','j','k','l',';',"'"],['SHIFT','z','x','c','v','b','n','m',',','.','/','SHIFT'],['SPACE']];
+$('kb').innerHTML=ROWS.map(r=>`<div class="kr">${r.map(k=>k==='SHIFT'?`<button class="k wide" data-k="SHIFT">Shift</button>`:k==='SPACE'?`<button class="k space" data-k=" ">space</button>`:`<button class="k" data-k="${k.replace(/"/g,'&quot;')}"><span class="n">${N[k][0]||'·'}</span><span class="s">${N[k][1]||''}</span><span class="l">${k}</span></button>`).join('')}</div>`).join('');
+const keyEl=k=>[...document.querySelectorAll('.k')].filter(e=>e.dataset.k===k);
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startLevel(i){
+  lv=i;store.set('ntg-level',i);
+  document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+  queue=shuffle(L[i].items).slice(0,ROUND);qi=0;hits=0;miss=0;doneWords=0;missed={};startT=0;streak=0;comboUI();
+  loadWord();updStats();
+}
+function loadWord(){
+  [word]=queue[qi];chars=[...word];pos=0;wrongHere=0;
+  $('mean').textContent=queue[qi][1];
+  $('pLabel').textContent=L[lv].name+' · '+L[lv].en;
+  $('pCount').textContent=(qi+1)+' / '+queue.length;
+  $('target').classList.toggle('small',chars.length>9);
+  render();
+  const tg=$('target');tg.classList.remove('enter','win');void tg.offsetWidth;tg.classList.add('enter');
+}
+function render(){
+  const ch=chars;
+  // group into display: done / current char / rest (by code point; combining marks shown inline)
+  $('target').innerHTML=`<span class="done">${ch.slice(0,pos).join('')}</span><span class="cur">${ch.slice(pos,pos+1).join('')}</span><span class="todo">${ch.slice(pos+1).join('')}</span>`;
+  const show=hints||wrongHere>=2;
+  $('keys').innerHTML=show?ch.map((c,i)=>`<span class="cap${c===' '?' sp':''} ${i<pos?'past':i===pos?'now':''}">${label(rev[c])}</span>`).join(''):'';
+  document.querySelectorAll('.k').forEach(e=>e.classList.remove('hi'));
+  if(pos<ch.length&&show){const r=rev[ch[pos]];keyEl(r.k).forEach(e=>e.classList.add('hi'));if(r.sh)keyEl('SHIFT').forEach(e=>e.classList.add('hi'))}
+}
+function press(k,sh){
+  if(pos>=chars.length)return;
+  if(!startT)startT=Date.now();
+  const r=rev[chars[pos]];
+  if(r.k===k&&(r.sh===sh||k===' ')){
+    pos++;hits++;FX.click();
+    if(pos===chars.length){doneWords++;const pts=10*chars.length+streak*2+(wrongHere?0:5);score+=pts;streak=wrongHere?0:streak+1;updStats();
+      const tg=$('target');tg.classList.remove('enter','win');void tg.offsetWidth;tg.classList.add('win');
+      const fl=$('float');fl.textContent='ठिक छ! +'+pts;fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+      const sb=$('sScore');sb.classList.remove('bump');void sb.offsetWidth;sb.classList.add('bump');
+      if(streak&&streak%5===0){FX.combo();FX.confetti({el:tg,count:streak%10===0?110:55,power:streak%10===0?12:9})}else FX.word(streak%8);
+      comboUI();
+      $('flash').classList.add('on');setTimeout(()=>{$('flash').classList.remove('on');next()},500);}
+    render();
+  }else{
+    miss++;wrongHere++;streak=0;missed[word]=1;FX.error();comboUI();
+    const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
+    const typed=N[k]?N[k][sh?1:0]:'';
+    keyEl(k).forEach(e=>{e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),250)});
+    render();
+  }
+  updStats();
+}
+function comboUI(){$('cbar').style.width=(streak%5===0&&streak?100:(streak%5)*20)+'%';$('clabel').textContent=streak?'×'+streak:''}
+function next(){qi++;if(qi>=queue.length)finish();else loadWord()}
+function updStats(){
+  $('sScore').textContent=score;$('sStreak').textContent=streak;
+  $('sAcc').textContent=(hits+miss?Math.round(100*hits/(hits+miss)):100)+'%';
+  const min=startT?(Date.now()-startT)/60000:0;
+  $('sWpm').textContent=min>0.05?Math.round(doneWords/min):0;
+}
+function finish(){
+  const acc=hits+miss?Math.round(100*hits/(hits+miss)):100;
+  const min=(Date.now()-startT)/60000, wpm=min>0?Math.round(doneWords/min):0;
+  const bk='ntg-best-'+L[lv].id, best=Math.max(store.get(bk,0),acc);store.set(bk,best);
+  $('dTitle').textContent=acc>=95?'स्याबास! Excellent':acc>=80?'राम्रो! Good':'अभ्यास गरौं · Keep practising';
+  $('dSub').textContent=L[lv].name+' · '+L[lv].en+' complete';
+  $('dAcc').textContent=acc+'%';$('dWpm').textContent=wpm;$('dBest').textContent=best+'%';
+  const m=Object.keys(missed);
+  $('dMiss').textContent=m.length?'Practise these again: '+m.join(', '):'No mistakes in this round.';
+  $('nextBtn').style.display=lv<L.length-1?'':'none';
+  const stars=acc>=97?3:acc>=90?2:acc>=75?1:0;
+  const sv=[...$('dStars').children];sv.forEach(x=>x.classList.remove('lit'));
+  $('dlg').showModal();
+  sv.slice(0,stars).forEach((x,i)=>setTimeout(()=>{x.classList.add('lit');FX.word(i*2)},300+i*280));
+  setTimeout(()=>{if(stars>=2){FX.fanfare();FX.confetti({count:stars===3?220:130})}else FX.soft()},300+stars*280);
+}
+
+document.addEventListener('keydown',e=>{
+  if($('dlg').open||e.metaKey||e.ctrlKey||e.altKey)return;
+  let k=null;
+  if(/^Key[A-Z]$/.test(e.code))k=e.code.slice(3).toLowerCase();
+  else if(/^Digit\d$/.test(e.code))k=e.code.slice(5);
+  else if(e.code in CODE)k=CODE[e.code];
+  else if(e.code==='Space')k=' ';
+  if(k===null)return;
+  e.preventDefault();
+  keyEl(k).forEach(el=>{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),120)});
+  press(k,e.shiftKey);
+});
+$('kb').addEventListener('click',e=>{
+  const b=e.target.closest('.k');if(!b)return;
+  const k=b.dataset.k;
+  if(k==='SHIFT'){shiftOn=!shiftOn;keyEl('SHIFT').forEach(x=>x.classList.toggle('on',shiftOn));return}
+  press(k,shiftOn);shiftOn=false;keyEl('SHIFT').forEach(x=>x.classList.remove('on'));
+});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.blur();startLevel(+b.dataset.i)}});
+const setHint=()=>{$('hintBtn').textContent='Key hints: '+(hints?'on':'off');$('hintBtn').setAttribute('aria-pressed',hints);store.set('ntg-hints',hints);render()};
+$('hintBtn').addEventListener('click',e=>{hints=!hints;e.currentTarget.blur();setHint()});
+$('skipBtn').addEventListener('click',e=>{e.currentTarget.blur();streak=0;missed[word]=1;next();updStats()});
+$('restartBtn').addEventListener('click',e=>{e.currentTarget.blur();startLevel(lv)});
+$('againBtn').addEventListener('click',()=>{$('dlg').close();startLevel(lv)});
+$('nextBtn').addEventListener('click',()=>{$('dlg').close();startLevel(Math.min(lv+1,L.length-1))});
+setInterval(updStats,2000);
+const sndUI=()=>{$('sndBtn').textContent='Sound: '+(FX.soundOn?'on':'off')};
+$('sndBtn').addEventListener('click',e=>{FX.setSound(!FX.soundOn);e.currentTarget.blur();sndUI()});sndUI();
+FX.mountains($('sky'),{flags:true,compact:true});
+setHint();startLevel(Math.min(lv,L.length-1));
+// self-check: every character in the word lists must be typeable
+const bad=L.flatMap(l=>l.items.flatMap(([w])=>[...w].filter(c=>!rev[c])));
+if(bad.length)console.error('Untypeable characters:',bad);
+}
+</script>
+</body>
+</html>
