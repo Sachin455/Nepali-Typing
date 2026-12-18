@@ -11,7 +11,7 @@ Most Nepali typing tools are either outdated or built around the traditional (Pr
 ### ⚡ Speed test — `index.html`
 A clean, minimal typing test inspired by modern speed-typing sites.
 
-- **Modes:** timed (15 / 30 / 60 / 120 s), word count (10 / 25 / 50 / 100) and full sentences
+- **Modes:** word count (10 / 25 / 50 / 100) and full sentences, with no countdown timer
 - **Word lists:** everyday common words, or office and construction vocabulary
 - **Options:** punctuation and Nepali numerals (०–९)
 - **Live stats:** words per minute, accuracy and consistency, with a speed chart at the end
@@ -30,7 +30,7 @@ Six step-by-step levels, each with English meanings shown alongside the Nepali w
 | ३ | मात्रा | Vowel signs (पानी, किताब, नेपाली) |
 | ४ | जोडिएका अक्षर | Joined letters (नमस्ते, धन्यवाद, विद्यालय) |
 | ५ | कामका शब्द | Work words (निर्माण, भुक्तानी, ठेकेदार) |
-| ६ | वाक्य | Full sentences |
+| ६ | वाक्य | Full sentences in 11 topics: everyday talk, home, food, travel, school, office, construction site, health, weather, festivals and shopping |
 
 An on-screen keyboard lights up the next key to press, and your progress is remembered between visits.
 

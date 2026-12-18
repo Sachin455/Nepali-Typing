@@ -49,7 +49,7 @@ body.typing .cfg,body.typing .foot,body.typing .top .logo small{opacity:0;pointe
 <div class="cfg" id="cfg">
 <button data-c="punct">। विराम</button><button data-c="nums">१२३ अंक</button>
 <span class="sep"></span>
-<button data-m="time">समय</button><button data-m="words">शब्द</button><button data-m="quote">वाक्य</button>
+<button data-m="words">शब्द</button><button data-m="quote">वाक्य</button>
 <span class="sep"></span>
 <span id="amounts"></span>
 <span class="sep"></span>
@@ -163,8 +163,9 @@ const SETS={common:COMMON,work:WORK};
 // ---------- state ----------
 const $=id=>document.getElementById(id);
 const S={get(k,d){try{const v=localStorage.getItem('chh-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('chh-'+k,JSON.stringify(v))}catch(e){}}};
-const C=Object.assign({mode:'time',time:30,words:25,set:'common',punct:false,nums:false,hint:true,theme:'serika'},S.get('cfg',{}));
-const AMT={time:[15,30,60,120],words:[10,25,50,100]};
+const C=Object.assign({mode:'words',time:30,words:25,set:'common',punct:false,nums:false,hint:true,theme:'serika'},S.get('cfg',{}));
+const AMT={words:[10,25,50,100]};
+if(C.mode==='time')C.mode='words'; // timed mode was removed
 let combo=0,W=[],wi=0,inp='',started=0,ended=false,timer=null,keys=0,good=0,bad=0,secs=[],secKeys=0,secErr=0,lastSec=0,results=[],lineShift=0,lastWords=null;
 
 // ---------- config UI ----------
